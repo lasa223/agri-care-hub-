@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriCare Hub - Interactive Mobile App Mockup</title>
+  <meta name="description" content="An interactive mobile simulator demonstrating the onboarding, language translation, authentication, and role dashboards for the AgriCare Hub smart farming application.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary-dark: #0F4C2A;
+      --primary: #1B633E;
+      --primary-light: #288C56;
+      --accent-lime: #A1F05E;
+      --accent-green: #32C770;
+      --bg-light: #F4F9F6;
+      --bg-white: #FFFFFF;
+      --text-dark: #1E293B;
+      --text-grey: #64748B;
+      --border-color: #E2E8F0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* Web UI container layout */
+    .simulator-container {
+      display: flex;
+      flex-direction: row;
+      gap: 40px;
+      align-items: center;
+      justify-content: center;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .instructions-panel {
+      flex: 1;
+      color: #E2E8F0;
+      max-width: 480px;
+    }
+
+    .instructions-panel h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent-lime);
+      margin-bottom: 15px;
+      line-height: 1.2;
+    }
+
+    .instructions-panel p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: #94A3B8;
+      margin-bottom: 24px;
+    }
+
+    .flow-steps {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .flow-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.95rem;
+    }
+
+    .flow-steps li i {
+      color: var(--accent-green);
+      font-size: 1.2rem;
+      margin-top: 2px;
+    }
+
+    .flow-steps li strong {
+      color: #F8FAFC;
+    }
+
+    /* Phone Shell Styling */
+    .phone-wrapper {
+      position: relative;
+      width: 410px;
+      height: 840px;
+      background: #000000;
+      border-radius: 50px;
+      padding: 12px;
+      box-shadow: 0px 25px 50px -12px rgba(0, 0, 0, 0.7), 
+                  0 0 0 4px #1E293B, 
+                  0 0 0 10px #0F172A;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Phone Speaker, Camera Notch */
+    .phone-notch {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 30px;
+      background: #000000;
+      border-radius: 20px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone-camera {
+      width: 12px;
+      height: 12px;
+      background: #111;
+      border-radius: 50%;
+      margin-left: 20px;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-light);
+      border-radius: 40px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset 0px 0px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Screen Views State Container */
+    .screen-view {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 10;
+      padding-top: 30px; /* Safe area notch padding */
+    }
+
+    .screen-view.active-screen {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+      z-index: 20;
+    }
+
+    /* --- SPECIFIC SCREENS STYLING --- */
+
+    /* 1. Splash Screen */
+    .screen-splash {
+      background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary) 50%, var(--primary-light) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .logo-glow-circle {
+      width: 160px;
+      height: 160px;
+      background: rgba(50, 199, 112, 0.15);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 40px rgba(50, 199, 112, 0.3);
+      margin-top: auto;
+      margin-bottom: 40px;
+      animation: logoGlow 3s infinite alternate;
+    }
+
+    @keyframes logoGlow {
+      0% { transform: scale(0.98); box-shadow: 0 0 30px rgba(50, 199, 112, 0.2); }
+      100% { transform: scale(1.02); box-shadow: 0 0 50px rgba(50, 199, 112, 0.45); }
+    }
+
+    .inner-logo-circle {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      background: linear-gradient(135deg, var(--accent-green) 0%, #1E8F4E 100%);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Vector SVG drawing inside CSS */
+    .leaf-shape {
+      width: 60px;
+      height: 60px;
+      background-color: white;
+      border-radius: 0 60% 0 60%;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightning-cutout {
+      width: 25px;
+      height: 35px;
+      background: linear-gradient(135deg, var(--accent-green) 0%, #1E8F4E 100%);
+      clip-path: polygon(52% 0%, 20% 50%, 45% 50%, 35% 100%, 80% 40%, 50% 40%);
+      transform: rotate(45deg);
+    }
+
+    .splash-title {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: white;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .splash-subtitle {
+      font-size: 1rem;
+      color: #B4E3C8;
+      font-weight: 400;
+      padding: 0 20px;
+      line-height: 1.4;
+      margin-bottom: auto;
+    }
+
+    .cta-btn-lime {
+      width: 100%;
+      height: 58px;
+      background-color: var(--accent-lime);
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 30px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0px 8px 20px rgba(161, 240, 94, 0.3);
+      transition: transform 0.2s, background-color 0.2s;
+      margin-bottom: 30px;
+    }
+
+    .cta-btn-lime:hover {
+      background-color: #92e050;
+      transform: translateY(-2px);
+    }
+
+    /* 2. Language Selection Screen */
+    .screen-language {
+      background-color: var(--bg-light);
+      padding: 20px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .lang-card {
+      background-color: var(--bg-white);
+      width: 100%;
+      border-radius: 24px;
+      padding: 30px 20px;
+      box-shadow: 0 10px 25px rgba(15, 76, 42, 0.05);
+      text-align: center;
+    }
+
+    .globe-icon {
+      width: 70px;
+      height: 70px;
+      background-color: rgba(15, 76, 42, 0.08);
+      border-radius: 50%;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--primary-dark);
+      font-size: 2.2rem;
+      margin-bottom: 20px;
+    }
+
+    .lang-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .lang-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-grey);
+      margin-bottom: 25px;
+      line-height: 1.3;
+    }
+
+    .lang-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .lang-option {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background-color: white;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .lang-option.selected {
+      background-color: #E8F5E9;
+      border-color: var(--accent-green);
+    }
+
+    .flag-emoji {
+      font-size: 2.2rem;
+      margin-right: 14px;
+    }
+
+    .lang-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lang-name-local {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .lang-name-en {
+      font-size: 0.75rem;
+      color: var(--text-grey);
+    }
+
+    .lang-radio-circle {
+      margin-left: auto;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--text-grey);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .lang-option.selected .lang-radio-circle {
+      border-color: var(--accent-green);
+      background-color: var(--accent-green);
+    }
+
+    .lang-radio-circle::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background-color: white;
+      border-radius: 50%;
+      display: none;
+    }
+
+    .lang-option.selected .lang-radio-circle::after {
+      display: block;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 56px;
+      background-color: var(--primary-dark);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(15, 76, 42, 0.15);
+      transition: background-color 0.2s;
+    }
+
+    .primary-btn:hover {
+      background-color: #0c3c21;
+    }
+
+    /* 3. Main Home Page layout */
+    .screen-home {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-light);
+    }
+
+    .home-app-bar {
+      background-color: var(--primary-dark);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+      z-index: 100;
+    }
+
+    .home-title {
+      font-weight: 700;
+      font-size: 1.3rem;
+    }
+
+    .app-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .notification-bell {
+      font-size: 1.25rem;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .login-badge-btn {
+      background-color: var(--accent-lime);
+      color: var(--primary-dark);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .home-scrollable {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-bottom: 80px; /* space for tab bar */
+    }
+
+    /* Wave greeting card */
+    .greeting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .greeting-text h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .greeting-text p {
+      font-size: 0.8rem;
+      color: var(--text-grey);
+    }
+
+    .user-avatar {
+      width: 44px;
+      height: 44px;
+      background-color: #E8F5E9;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-green);
+      font-size: 1.4rem;
+    }
+
+    /* Weather Card */
+    .weather-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      border-radius: 24px;
+      padding: 20px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(27, 99, 62, 0.15);
+    }
+
+    .temp-large {
+      font-size: 2.2rem;
+      font-weight: 700;
+    }
+
+    .weather-info {
+      font-size: 0.85rem;
+      color: #C8E6C9;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .weather-stats {
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .weather-icon-sun-cloud {
+      font-size: 3rem;
+      opacity: 0.9;
+    }
+
+    /* Search bar */
+    .search-container {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 52px;
+      background-color: white;
+      border: 1px solid rgba(0,0,0,0.05);
+      border-radius: 16px;
+      padding-left: 48px;
+      padding-right: 16px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-grey);
+    }
+
+    /* Quick services */
+    .services-header {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+
+    .quick-services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .quick-service-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .quick-service-circle {
+      width: 58px;
+      height: 58px;
+      background-color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-green);
+      font-size: 1.4rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+      margin-bottom: 8px;
+      transition: transform 0.2s;
+    }
+
+    .quick-service-circle:hover {
+      transform: translateY(-2px);
+    }
+
+    .quick-service-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.2;
+      color: var(--text-dark);
+    }
+
+    /* Main services */
+    .main-services-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .main-service-card {
+      background-color: white;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 1px solid rgba(0,0,0,0.02);
+      cursor: pointer;
+    }
+
+    .service-color-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .service-info {
+      flex: 1;
+    }
+
+    .service-info h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .service-info p {
+      font-size: 0.72rem;
+      color: var(--text-grey);
+      line-height: 1.3;
+    }
+
+    /* Bottom tab bar */
+    .bottom-tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 72px;
+      background-color: white;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      padding-bottom: 8px;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-grey);
+      flex: 1;
+      height: 100%;
+    }
+
+    .tab-item.active {
+      color: var(--accent-green);
+    }
+
+    .tab-item i {
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+
+    .tab-item span {
+      font-size: 0.65rem;
+      font-weight: 600;
+    }
+
+    /* 4. Role Selection Screen */
+    .screen-role {
+      background-color: var(--bg-light);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .role-header-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 40px;
+      margin-bottom: 4px;
+    }
+
+    .role-header-logo i {
+      font-size: 1.8rem;
+      color: var(--accent-green);
+    }
+
+    .role-header-logo h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .role-tagline {
+      font-size: 0.75rem;
+      color: var(--text-grey);
+      margin-bottom: 60px;
+    }
+
+    .role-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .role-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-grey);
+      margin-bottom: 36px;
+    }
+
+    .role-cards-container {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      margin-bottom: auto;
+    }
+
+    .role-select-card {
+      flex: 1;
+      height: 190px;
+      background-color: white;
+      border-radius: 20px;
+      border: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .role-select-card.selected {
+      background-color: #E8F5E9;
+      border-color: var(--accent-green);
+      border-width: 2px;
+    }
+
+    .role-check-dot {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .role-select-card.selected .role-check-dot {
+      background-color: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .role-check-dot i {
+      font-size: 0.6rem;
+      color: white;
+      display: none;
+    }
+
+    .role-select-card.selected .role-check-dot i {
+      display: block;
+    }
+
+    .role-icon-circle {
+      width: 65px;
+      height: 65px;
+      background-color: #F0F2F0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: var(--text-grey);
+      margin-bottom: 16px;
+      transition: all 0.2s;
+    }
+
+    .role-select-card.selected .role-icon-circle {
+      background-color: #C8E6C9;
+      color: #1B5E20;
+    }
+
+    .role-label-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .role-label-sub {
+      font-size: 0.7rem;
+      color: var(--text-grey);
+    }
+
+    /* 5. Login/Signup Screen */
+    .screen-login {
+      background-color: white;
+      padding: 24px;
+    }
+
+    .login-logo-circle {
+      width: 60px;
+      height: 60px;
+      background-color: rgba(50, 199, 112, 0.15);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-green);
+      font-size: 1.8rem;
+      margin: 20px auto 16px;
+    }
+
+    .login-heading {
+      font-size: 1.6rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .login-subheading {
+      font-size: 0.85rem;
+      color: var(--text-grey);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    /* Tabs */
+    .login-tabs-container {
+      width: 100%;
+      height: 52px;
+      background-color: #F0F2F0;
+      border-radius: 26px;
+      display: flex;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .login-tab {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 22px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-grey);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .login-tab.active {
+      background-color: var(--accent-green);
+      color: white;
+    }
+
+    /* Form Fields */
+    .form-fields-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .input-field-wrapper {
+      position: relative;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 52px;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding-left: 44px;
+      padding-right: 44px;
+      font-size: 0.9rem;
+      outline: none;
+      background-color: #F8FAFC;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-green);
+      background-color: white;
+    }
+
+    .input-left-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-grey);
+    }
+
+    .input-right-icon {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-grey);
+      cursor: pointer;
+    }
+
+    .remember-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 24px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-grey);
+      cursor: pointer;
+    }
+
+    .forgot-pass-link {
+      color: var(--accent-green);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .google-signin-btn {
+      width: 100%;
+      height: 54px;
+      background-color: white;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 24px;
+    }
+
+    .google-signin-btn i {
+      color: #EA4335;
+      font-size: 1.1rem;
+    }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--text-grey);
+      font-size: 0.8rem;
+      margin-bottom: 20px;
+    }
+
+    .or-divider::before, .or-divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .or-divider:not(:empty)::before {
+      margin-right: 15px;
+    }
+
+    .or-divider:not(:empty)::after {
+      margin-left: 15px;
+    }
+
+    .switch-mode-text {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-grey);
+    }
+
+    .switch-mode-text span {
+      color: var(--accent-green);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* 6 & 7. Dashboards Layout styles */
+    .dashboard-app-bar {
+      background-color: var(--primary-dark);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+
+    .dashboard-scrollable {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .dashboard-header-text h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .dashboard-header-text p {
+      font-size: 0.75rem;
+      color: var(--text-grey);
+    }
+
+    .stats-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stats-tile-card {
+      background-color: white;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100px;
+    }
+
+    .tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tile-count {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .tile-icon {
+      font-size: 1.25rem;
+    }
+
+    .tile-label {
+      font-size: 0.72rem;
+      color: var(--text-grey);
+      font-weight: 600;
+    }
+
+    /* Modal Backdrop sheet */
+    .modal-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      display: none;
+      justify-content: flex-end;
+      flex-direction: column;
+    }
+
+    .bottom-sheet-modal {
+      background-color: white;
+      border-radius: 24px 24px 0 0;
+      padding: 24px;
+      max-height: 80%;
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-backdrop.show .bottom-sheet-modal {
+      transform: translateY(0);
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-close-btn {
+      font-size: 1.2rem;
+      color: var(--text-grey);
+      cursor: pointer;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .input-group select, .input-group input, .input-group textarea {
+      height: 48px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input-group textarea {
+      height: 90px;
+      padding: 12px;
+      resize: none;
+    }
+
+    /* Fertilizer recommendation banner */
+    .calc-results-box {
+      background-color: #E8F5E9;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #C8E6C9;
+    }
+
+    .calc-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1B5E20;
+      margin-bottom: 10px;
+    }
+
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .calc-row strong {
+      color: #1B5E20;
+    }
+
+    /* Custom Switch style */
+    .back-arrow-link {
+      font-size: 1.3rem;
+      color: var(--primary-dark);
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Crop distribution visual bars */
+    .metric-bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .metric-progress-bg {
+      width: 100%;
+      height: 10px;
+      background-color: #F1F5F9;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .metric-progress-fill {
+      height: 100%;
+      border-radius: 5px;
+    }
+
+    /* Notification dot helper */
+    .notif-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      background-color: red;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="simulator-container">
+    
+    <!-- Instructions Sidebar -->
+    <div class="instructions-panel">
+      <h1>AgriCare Hub</h1>
+      <p>This is a fully interactive mobile simulator showcasing the complete screens flow, translation system, and role-based database functions requested for your application.</p>
+      
+      <ul class="flow-steps">
+        <li>
+          <i class="fa-solid fa-circle-check"></i>
+          <div>
+            <strong>Step 1: Welcome Splash</strong>
+            <p>Click "Get Started" to launch onboarding.</p>
+          </div>
+        </li>
+        <li>
+          <i class="fa-solid fa-circle-check"></i>
+          <div>
+            <strong>Step 2: Translate UI</strong>
+            <p>Select Sinhala, Tamil, or English. All subsequent home page resources dynamically translate.</p>
+          </div>
+        </li>
+        <li>
+          <i class="fa-solid fa-circle-check"></i>
+          <div>
+            <strong>Step 3: Access Login</strong>
+            <p>Click "Login" in the Home header. Choose "Farmer" or "Officer" role, and either login using mock emails or Sign Up.</p>
+          </div>
+        </li>
+        <li>
+          <i class="fa-solid fa-circle-check"></i>
+          <div>
+            <strong>Step 4: Active Dashboards</strong>
+            <p>Explore specialized crop calculators, submit disease scans, or login as an Agri Officer to approve farmers.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Mobile Device Frame Wrapper -->
+    <div class="phone-wrapper">
+      <div class="phone-notch">
+        <div class="phone-camera"></div>
+      </div>
+      
+      <div class="phone-screen">
+
+        <!-- SCREEN 1: SPLASH SCREEN -->
+        <div id="screen-splash" class="screen-view screen-splash active-screen">
+          <div class="logo-glow-circle">
+            <div class="inner-logo-circle">
+              <div class="leaf-shape">
+                <div class="lightning-cutout"></div>
+              </div>
+            </div>
+          </div>
+          <h2 class="splash-title">AgriCare Hub</h2>
+          <p id="splash-sub" class="splash-subtitle">Smart Farming for Better Tomorrow</p>
+          <button class="cta-btn-lime" onclick="navigateTo('screen-language')">
+            <span id="splash-btn-text">Get Started</span>
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- SCREEN 2: LANGUAGE SELECT -->
+        <div id="screen-language" class="screen-view screen-language">
+          <div class="lang-card">
+            <div class="globe-icon">
+              <i class="fa-solid fa-globe"></i>
+            </div>
+            <h3 id="lang-heading" class="lang-title">Select Language</h3>
+            <p id="lang-subheading" class="lang-subtitle">Choose your preferred language to continue</p>
+            
+            <div class="lang-options-list">
+              <div class="lang-option selected" id="opt-si" onclick="selectLang('si')">
+                <span class="flag-emoji">🇱🇰</span>
+                <div class="lang-text">
+                  <span class="lang-name-local">සිංහල</span>
+                  <span class="lang-name-en">(Sinhala)</span>
+                </div>
+                <div class="lang-radio-circle"></div>
+              </div>
+              
+              <div class="lang-option" id="opt-ta" onclick="selectLang('ta')">
+                <span class="flag-emoji">🇮🇳</span>
+                <div class="lang-text">
+                  <span class="lang-name-local">தமிழ்</span>
+                  <span class="lang-name-en">(Tamil)</span>
+                </div>
+                <div class="lang-radio-circle"></div>
+              </div>
+              
+              <div class="lang-option" id="opt-en" onclick="selectLang('en')">
+                <span class="flag-emoji">🇬🇧</span>
+                <div class="lang-text">
+                  <span class="lang-name-local">English</span>
+                  <span class="lang-name-en">(English)</span>
+                </div>
+                <div class="lang-radio-circle"></div>
+              </div>
+            </div>
+            
+            <button class="primary-btn" onclick="confirmLanguage()">
+              <span id="lang-btn-text">Continue</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- SCREEN 3: HOME PAGE (PUBLIC GUEST VIEW) -->
+        <div id="screen-home" class="screen-view screen-home">
+          <!-- Top App Bar -->
+          <div class="home-app-bar">
+            <span class="home-title" id="home-nav-title">AgriCare Hub</span>
+            <div class="app-bar-actions">
+              <div class="notification-bell" onclick="alert('No unread notifications.')">
+                <i class="fa-regular fa-bell"></i>
+                <div class="notif-dot"></div>
+              </div>
+              <button class="login-badge-btn" id="home-login-btn" onclick="navigateTo('screen-role')">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span id="home-btn-label">Login</span>
+              </button>
+            </div>
+          </div>
+          
+          <!-- Scrollable Home Feed -->
+          <div class="home-scrollable">
+            <div class="greeting-row">
+              <div class="greeting-text">
+                <h2 id="home-greet">सुභ දවසක්! 🖐️</h2>
+                <p id="home-greet-sub">ස්මාර්ට් ගොවිතැනින් යහපත් අනාගතයක්</p>
+              </div>
+              <div class="user-avatar">
+                <i class="fa-solid fa-user-circle"></i>
+              </div>
+            </div>
+
+            <!-- Weather Card -->
+            <div class="weather-card">
+              <div>
+                <div class="temp-large">32°C</div>
+                <div class="weather-info" id="weather-status">අර්ධ වශයෙන් වලාකුළු සහිතයි</div>
+                <div class="weather-stats">
+                  <span id="w-humidity"><i class="fa-solid fa-droplet"></i> ආර්ද්‍රතාව: 74%</span>
+                  <span id="w-rain"><i class="fa-solid fa-umbrella"></i> වර්ෂාව: 12%</span>
+                  <span id="w-wind"><i class="fa-solid fa-wind"></i> සුළඟ: 14 km/h</span>
+                </div>
+              </div>
+              <div class="weather-icon-sun-cloud">
+                <i class="fa-solid fa-cloud-sun"></i>
+              </div>
+            </div>
+
+            <!-- Search -->
+            <div class="search-container">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="search-bar" class="search-input" placeholder="බෝග, රෝග, මාර්ගෝපදේශ සොයන්න...">
+            </div>
+
+            <!-- Quick Services Grid -->
+            <div>
+              <div class="services-header" id="quick-actions-title">ඉක්මන් සේවා</div>
+              <div class="quick-services-grid">
+                <div class="quick-service-item" onclick="openHomeActionModal('Disease Scanner', 'Fit target leaf inside circle scanner. AI loading...')">
+                  <div class="quick-service-circle"><i class="fa-solid fa-expand"></i></div>
+                  <div class="quick-service-label" id="qa-diagnose">රෝග හඳුනාගැනීම</div>
+                </div>
+                <div class="quick-service-item" onclick="openHomeActionModal('Weather Forecast', 'Colombo forecast looks clear. Next rainfall expected on Wednesday.')">
+                  <div class="quick-service-circle"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+                  <div class="quick-service-label" id="qa-weather">කාලගුණය</div>
+                </div>
+                <div class="quick-service-item" onclick="switchHomeTab(2)">
+                  <div class="quick-service-circle"><i class="fa-solid fa-cart-shopping"></i></div>
+                  <div class="quick-service-label" id="qa-market">වෙළඳපොළ</div>
+                </div>
+                <div class="quick-service-item" onclick="switchHomeTab(3)">
+                  <div class="quick-service-circle"><i class="fa-solid fa-comments"></i></div>
+                  <div class="quick-service-label" id="qa-community">ප්‍රජා කතාබහ</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main Services List -->
+            <div>
+              <div class="services-header" id="main-services-title">ප්‍රධාන සේවා</div>
+              <div class="main-services-list">
+                <div class="main-service-card" onclick="openHomeActionModal('AI Diagnosis', 'Upload or take a photo of paddy or chilli leaves to detect pests.')">
+                  <div class="service-color-icon" style="background-color: #E8F5E9; color: #1B5E20;">
+                    <i class="fa-solid fa-robot"></i>
+                  </div>
+                  <div class="service-info">
+                    <h4 id="ms-ai-title">AI රෝග හඳුනාගැනීම</h4>
+                    <p id="ms-ai-desc">රෝග සහ පළිබෝධකයන් ක්ෂණිකව හඳුනාගන්න.</p>
+                  </div>
+                  <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+                </div>
+
+                <div class="main-service-card" onclick="openHomeActionModal('Weather Advisory', 'Optimal field moisture reached. Land preparation is recommended now.')">
+                  <div class="service-color-icon" style="background-color: #E1F5FE; color: #0288D1;">
+                    <i class="fa-solid fa-cloud-rain"></i>
+                  </div>
+                  <div class="service-info">
+                    <h4 id="ms-we-title">කාලගුණ අනාවැකිය</h4>
+                    <p id="ms-we-desc">වගාවන්ට ගැලපෙන සතිපතා කාලගුණ උපදෙස් ලබාගන්න.</p>
+                  </div>
+                  <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+                </div>
+
+                <div class="main-service-card" onclick="switchHomeTab(2)">
+                  <div class="service-color-icon" style="background-color: #FFF3E0; color: #E65100;">
+                    <i class="fa-solid fa-store"></i>
+                  </div>
+                  <div class="service-info">
+                    <h4 id="ms-ma-title">වෙළඳපොළ</h4>
+                    <p id="ms-ma-desc">බෝග අස්වැන්න සහ පොහොර මිල ගණන් පරීක්ෂා කරන්න.</p>
+                  </div>
+                  <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Navigation Bar -->
+          <div class="bottom-tab-bar">
+            <div class="tab-item active" onclick="switchHomeTab(0)">
+              <i class="fa-solid fa-house"></i>
+              <span id="tb-home">මුල් පිටුව</span>
+            </div>
+            <div class="tab-item" onclick="switchHomeTab(1)">
+              <i class="fa-solid fa-seedling"></i>
+              <span id="tb-crops">බෝග</span>
+            </div>
+            <div class="tab-item" onclick="switchHomeTab(2)">
+              <i class="fa-solid fa-store"></i>
+              <span id="tb-market">වෙළඳපොළ</span>
+            </div>
+            <div class="tab-item" onclick="switchHomeTab(3)">
+              <i class="fa-solid fa-comments"></i>
+              <span id="tb-community">ප්‍රජාව</span>
+            </div>
+            <div class="tab-item" onclick="switchHomeTab(4)">
+              <i class="fa-solid fa-user"></i>
+              <span id="tb-profile">පැතිකඩ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 4: ROLE SELECT SCREEN -->
+        <div id="screen-role" class="screen-view screen-role">
+          <div class="back-arrow-link" onclick="navigateTo('screen-home')" style="align-self: flex-start;">
+            <i class="fa-solid fa-chevron-left"></i>
+          </div>
+          
+          <div class="role-header-logo">
+            <i class="fa-solid fa-spa"></i>
+            <h3>AgriCare Hub</h3>
+          </div>
+          <div class="role-tagline" id="role-tagline">Smart Farming, Better Future</div>
+
+          <h2 class="role-title" id="role-w-back">Welcome Back!</h2>
+          <p class="role-subtitle" id="role-select">Please Select Your Role to continue</p>
+
+          <div class="role-cards-container">
+            <div class="role-select-card selected" id="rc-farmer" onclick="selectRole('farmer')">
+              <div class="role-check-dot"><i class="fa-solid fa-check"></i></div>
+              <div class="role-icon-circle"><i class="fa-solid fa-tractor"></i></div>
+              <span class="role-label-title" id="rl-farmer">Farmer</span>
+              <span class="role-label-sub" id="rl-farmer-sub">I am a Farmer</span>
+            </div>
+            
+            <div class="role-select-card" id="rc-officer" onclick="selectRole('officer')">
+              <div class="role-check-dot"><i class="fa-solid fa-check"></i></div>
+              <div class="role-icon-circle"><i class="fa-solid fa-shield-halved"></i></div>
+              <span class="role-label-title" id="rl-officer">Officer</span>
+              <span class="role-label-sub" id="rl-officer-sub">I am an Officer</span>
+            </div>
+          </div>
+
+          <button class="primary-btn" onclick="confirmRole()" style="margin-bottom: 30px; border-radius: 30px; height: 58px;">
+            <span id="role-btn-txt">Continue</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- SCREEN 5: LOGIN / SIGNUP SCREEN -->
+        <div id="screen-login" class="screen-view screen-login">
+          <div class="back-arrow-link" onclick="navigateTo('screen-role')">
+            <i class="fa-solid fa-chevron-left"></i>
+          </div>
+
+          <div class="login-logo-circle">
+            <i class="fa-solid fa-spa"></i>
+          </div>
+
+          <h2 class="login-heading" id="log-heading">Welcome Back!</h2>
+          <p class="login-subheading" id="log-subheading">Login to your account</p>
+
+          <!-- Tab header selector -->
+          <div class="login-tabs-container">
+            <div class="login-tab active" id="tab-farmer" onclick="setLoginTab('farmer')">Farmer</div>
+            <div class="login-tab" id="tab-officer" onclick="setLoginTab('officer')">Officer</div>
+          </div>
+
+          <!-- Forms -->
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+            <div class="form-fields-group">
+              <!-- Name (only signup) -->
+              <div class="input-field-wrapper" id="su-name-field" style="display: none;">
+                <i class="fa-regular fa-user input-left-icon"></i>
+                <input type="text" id="inp-name" class="form-input" placeholder="Full Name">
+              </div>
+              <!-- Email/ID -->
+              <div class="input-field-wrapper">
+                <i class="fa-regular fa-envelope input-left-icon"></i>
+                <input type="text" id="inp-email" class="form-input" placeholder="Email / Phone / Agri ID" required>
+              </div>
+              <!-- Phone (only signup) -->
+              <div class="input-field-wrapper" id="su-phone-field" style="display: none;">
+                <i class="fa-solid fa-phone input-left-icon"></i>
+                <input type="text" id="inp-phone" class="form-input" placeholder="Phone Number">
+              </div>
+              <!-- District (only signup) -->
+              <div class="input-field-wrapper" id="su-district-field" style="display: none;">
+                <i class="fa-solid fa-location-dot input-left-icon"></i>
+                <select id="inp-district" class="form-input" style="padding-left: 44px;">
+                  <option value="Colombo">Colombo</option>
+                  <option value="Kandy">Kandy</option>
+                  <option value="Galle">Galle</option>
+                  <option value="Jaffna">Jaffna</option>
+                  <option value="Badulla">Badulla</option>
+                </select>
+              </div>
+              <!-- Officer ID (only signup + officer) -->
+              <div class="input-field-wrapper" id="su-agriid-field" style="display: none;">
+                <i class="fa-solid fa-id-badge input-left-icon"></i>
+                <input type="text" id="inp-agriid" class="form-input" placeholder="Agri Officer ID (e.g. AO-CMB-001)">
+              </div>
+              <!-- Password -->
+              <div class="input-field-wrapper">
+                <i class="fa-solid fa-lock input-left-icon"></i>
+                <input type="password" id="inp-pass" class="form-input" placeholder="Password" required>
+                <i class="fa-regular fa-eye-slash input-right-icon" onclick="togglePassVisibility()"></i>
+              </div>
+            </div>
+
+            <!-- Remember me row -->
+            <div class="remember-row" id="remember-row">
+              <label class="checkbox-label">
+                <input type="checkbox" id="inp-remember">
+                <span id="log-remember">Remember Me</span>
+              </label>
+              <a href="#" class="forgot-pass-link" id="log-forgot">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="primary-btn" id="auth-submit-btn" style="height: 54px; margin-bottom: 20px;">
+              Login
+            </button>
+          </form>
+
+          <div class="or-divider">OR</div>
+
+          <button class="google-signin-btn" onclick="alert('Google authentication integrated.')">
+            <i class="fa-brands fa-google"></i>
+            <span id="log-google">Continue with Google</span>
+          </button>
+
+          <div class="switch-mode-text">
+            <span id="auth-toggle-prompt">Don't have an account?</span>
+            <span id="auth-toggle-link" onclick="toggleAuthMode()">Sign Up</span>
+          </div>
+        </div>
+
+        <!-- SCREEN 6: FARMER DASHBOARD -->
+        <div id="screen-farmer" class="screen-view screen-home">
+          <div class="dashboard-app-bar">
+            <span>Farmer Panel</span>
+            <button class="login-badge-btn" style="background-color: #f43f5e; color: white;" onclick="handleLogout()">
+              <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+          </div>
+          
+          <div class="dashboard-scrollable">
+            <div class="dashboard-header-text">
+              <h3 id="f-welcome-name">Hello, Gunapala</h3>
+              <p id="f-welcome-region">Region: Colombo District | Active Status</p>
+            </div>
+
+            <!-- Cards grid -->
+            <div class="stats-tiles-grid">
+              <div class="stats-tile-card" onclick="openFarmerModal('view-crops-modal')">
+                <div class="tile-top">
+                  <span class="tile-count" id="count-crops">2</span>
+                  <span class="tile-icon" style="color: #22c55e;"><i class="fa-solid fa-seedling"></i></span>
+                </div>
+                <span class="tile-label">My Crops</span>
+              </div>
+              <div class="stats-tile-card" onclick="openFarmerModal('view-crops-modal')">
+                <div class="tile-top">
+                  <span class="tile-count" id="count-cult">2</span>
+                  <span class="tile-icon" style="color: #0d9488;"><i class="fa-solid fa-tractor"></i></span>
+                </div>
+                <span class="tile-label">Active Cultivations</span>
+              </div>
+              <div class="stats-tile-card" onclick="openFarmerModal('recs-modal')">
+                <div class="tile-top">
+                  <span class="tile-count" id="count-reports">2</span>
+                  <span class="tile-icon" style="color: #f97316;"><i class="fa-solid fa-bug"></i></span>
+                </div>
+                <span class="tile-label">Disease Reports</span>
+              </div>
+              <div class="stats-tile-card" onclick="openFarmerModal('weather-alerts-modal')">
+                <div class="tile-top">
+                  <span class="tile-count" id="count-notif">1</span>
+                  <span class="tile-icon" style="color: #3b82f6;"><i class="fa-solid fa-bell"></i></span>
+                </div>
+                <span class="tile-label">Notifications</span>
+              </div>
+            </div>
+
+            <!-- Feature tiles list -->
+            <div class="services-header">Farmer Functions</div>
+            
+            <div class="main-services-list">
+              <div class="main-service-card" onclick="openFarmerModal('reg-crop-modal')">
+                <div class="service-color-icon" style="background-color: #E8F5E9; color: #1B5E20;">
+                  <i class="fa-solid fa-circle-plus"></i>
+                </div>
+                <div class="service-info">
+                  <h4>Register New Crop</h4>
+                  <p>Log planting dates and area sizes.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+
+              <div class="main-service-card" onclick="openFarmerModal('view-crops-modal')">
+                <div class="service-color-icon" style="background-color: #E8F5E9; color: #1B5E20;">
+                  <i class="fa-solid fa-list-check"></i>
+                </div>
+                <div class="service-info">
+                  <h4>View Crop Details</h4>
+                  <p>Check growth stages and metrics.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+
+              <div class="main-service-card" onclick="openFarmerModal('report-disease-modal')">
+                <div class="service-color-icon" style="background-color: #FFF3E0; color: #E65100;">
+                  <i class="fa-solid fa-bug"></i>
+                </div>
+                <div class="service-info">
+                  <h4>Report Crop Disease</h4>
+                  <p>Send descriptions to regional officers.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+
+              <div class="main-service-card" onclick="openFarmerModal('recs-modal')">
+                <div class="service-color-icon" style="background-color: #E0F2FE; color: #0288D1;">
+                  <i class="fa-solid fa-clipboard-check"></i>
+                </div>
+                <div class="service-info">
+                  <h4>View Recommendations</h4>
+                  <p>Check solutions published by agricultural experts.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+
+              <div class="main-service-card" onclick="openFarmerModal('fertilizer-modal')">
+                <div class="service-color-icon" style="background-color: #FEE2E2; color: #B91C1C;">
+                  <i class="fa-solid fa-calculator"></i>
+                </div>
+                <div class="service-info">
+                  <h4>Fertilizer Calculator</h4>
+                  <p>Determine NPK dosages for field sizes.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+
+              <div class="main-service-card" onclick="navigateTo('screen-home'); switchHomeTab(3);">
+                <div class="service-color-icon" style="background-color: #F3E5F5; color: #7B1FA2;">
+                  <i class="fa-solid fa-comment-medical"></i>
+                </div>
+                <div class="service-info">
+                  <h4>Inquiry to Agri Officer</h4>
+                  <p>Start a dialog or send logs to support.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 7: OFFICER DASHBOARD -->
+        <div id="screen-officer" class="screen-view screen-home">
+          <div class="dashboard-app-bar">
+            <span>Officer Panel</span>
+            <button class="login-badge-btn" style="background-color: #f43f5e; color: white;" onclick="handleLogout()">
+              <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+          </div>
+          
+          <div class="dashboard-scrollable">
+            <div class="dashboard-header-text">
+              <h3 id="o-welcome-name">Hello, Dr. Lalith</h3>
+              <p id="o-welcome-region">Region: Colombo District | Agricultural Officer</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-tiles-grid">
+              <div class="stats-tile-card" onclick="openOfficerModal('manage-farmers-modal')">
+                <div class="tile-top">
+                  <span class="tile-count" id="o-count-farmers">3</span>
+                  <span class="tile-icon" style="color: #22c55e;"><i class="fa-solid fa-users"></i></span>
+                </div>
+                <span class="tile-label">Total Farmers</span>
+              </div>
+              <div class="stats-tile-card" onclick="openOfficerModal('approve-farmers-modal')">
+                <div class="tile-top">
+                  <span class="tile-count" id="o-count-pending" style="color: #ef4444;">1</span>
+                  <span class="tile-icon" style="color: #ef4444;"><i class="fa-solid fa-user-clock"></i></span>
+                </div>
+                <span class="tile-label">Pending Requests</span>
+              </div>
+              <div class="stats-tile-card" onclick="openOfficerModal('review-reports-modal')">
+                <div class="tile-top">
+                  <span class="tile-count" id="o-count-reports">2</span>
+                  <span class="tile-icon" style="color: #f97316;"><i class="fa-solid fa-file-medical"></i></span>
+                </div>
+                <span class="tile-label">Disease Reports</span>
+              </div>
+              <div class="stats-tile-card" onclick="openOfficerModal('publish-advisory-modal')">
+                <div class="tile-top">
+                  <span class="tile-count" id="o-count-notif">1</span>
+                  <span class="tile-icon" style="color: #3b82f6;"><i class="fa-solid fa-envelope-open-text"></i></span>
+                </div>
+                <span class="tile-label">Active Advisories</span>
+              </div>
+            </div>
+
+            <!-- Functions list -->
+            <div class="services-header">Officer Functions</div>
+
+            <div class="main-services-list">
+              <div class="main-service-card" onclick="openOfficerModal('manage-farmers-modal')">
+                <div class="service-color-icon" style="background-color: #E8F5E9; color: #1B5E20;">
+                  <i class="fa-solid fa-user-gear"></i>
+                </div>
+                <div class="service-info">
+                  <h4>Manage Farmers</h4>
+                  <p>View farmers and registered cultivations.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+
+              <div class="main-service-card" onclick="openOfficerModal('approve-farmers-modal')">
+                <div class="service-color-icon" style="background-color: #FEE2E2; color: #B91C1C;">
+                  <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div class="service-info">
+                  <h4>Approve Farmer Registrations</h4>
+                  <p>Verify profiles and grant access.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+
+              <div class="main-service-card" onclick="openOfficerModal('crop-stats-modal')">
+                <div class="service-color-icon" style="background-color: #E0F2FE; color: #0288D1;">
+                  <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div class="service-info">
+                  <h4>View Crop Information</h4>
+                  <p>Check district yield ratios and sizes.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+
+              <div class="main-service-card" onclick="openOfficerModal('review-reports-modal')">
+                <div class="service-color-icon" style="background-color: #FFF3E0; color: #E65100;">
+                  <i class="fa-solid fa-file-signature"></i>
+                </div>
+                <div class="service-info">
+                  <h4>Review Disease Reports</h4>
+                  <p>Provide treatment advice for pending logs.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+
+              <div class="main-service-card" onclick="openOfficerModal('publish-advisory-modal')">
+                <div class="service-color-icon" style="background-color: #FFF9C4; color: #F57F17;">
+                  <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <div class="service-info">
+                  <h4>Publish Agricultural Advisories</h4>
+                  <p>Send weather warning updates to farmers.</p>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.8rem;"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- --- BOTTOM MODAL POPUPS (INTERACTIVE DIALOGS) --- -->
+
+  <!-- Public Home Action Modal -->
+  <div class="modal-backdrop" id="home-action-backdrop" onclick="closeHomeActionModal()">
+    <div class="bottom-sheet-modal" onclick="event.stopPropagation()">
+      <div class="modal-title">
+        <span id="h-modal-title">Service Details</span>
+        <span class="modal-close-btn" onclick="closeHomeActionModal()">&times;</span>
+      </div>
+      <div id="h-modal-desc" style="font-size: 0.9rem; line-height: 1.4; color: var(--text-dark);">
+        Service loaded.
+      </div>
+    </div>
+  </div>
+
+  <!-- Farmer Modal backdrop -->
+  <div class="modal-backdrop" id="farmer-modal-backdrop" onclick="closeFarmerModal()">
+    <!-- 1. Register Crop Form -->
+    <div class="bottom-sheet-modal" id="reg-crop-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>Register New Crop</span>
+        <span class="modal-close-btn" onclick="closeFarmerModal()">&times;</span>
+      </div>
+      <div class="input-group">
+        <label>Crop Name</label>
+        <input type="text" id="fc-cropname" placeholder="Paddy, Chilli, Onion...">
+      </div>
+      <div class="input-group">
+        <label>Variety</label>
+        <input type="text" id="fc-variety" placeholder="Bg 352, MICH 3...">
+      </div>
+      <div class="input-group">
+        <label>Area Size</label>
+        <input type="text" id="fc-area" placeholder="2.5 Acres, 80 Perches...">
+      </div>
+      <button class="primary-btn" onclick="submitNewCrop()">Add Crop</button>
+    </div>
+
+    <!-- 2. View Crops List -->
+    <div class="bottom-sheet-modal" id="view-crops-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>My Crops Details</span>
+        <span class="modal-close-btn" onclick="closeFarmerModal()">&times;</span>
+      </div>
+      <div id="crops-list-inject" style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- Inject JS -->
+      </div>
+    </div>
+
+    <!-- 3. Report Crop Disease -->
+    <div class="bottom-sheet-modal" id="report-disease-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>Report Crop Disease</span>
+        <span class="modal-close-btn" onclick="closeFarmerModal()">&times;</span>
+      </div>
+      <div class="input-group">
+        <label>Select Crop</label>
+        <select id="rd-crop-select"></select>
+      </div>
+      <div class="input-group">
+        <label>Describe Symptoms</label>
+        <textarea id="rd-symptoms" placeholder="Yellow leaf spots starting from the tips..."></textarea>
+      </div>
+      <div class="input-group">
+        <label>Photo Upload</label>
+        <div style="width: 100%; height: 80px; background-color: #f1f5f9; border-radius: 8px; border: 1.5px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; color: var(--text-grey); cursor: pointer;" onclick="alert('Camera snapshot added.')">
+          <i class="fa-solid fa-camera-retro" style="font-size: 1.5rem; margin-right: 8px;"></i> Upload crop picture
+        </div>
+      </div>
+      <button class="primary-btn" onclick="submitDiseaseReport()">Submit Report</button>
+    </div>
+
+    <!-- 4. Treatment Recommendations -->
+    <div class="bottom-sheet-modal" id="recs-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>Treatment Recommendations</span>
+        <span class="modal-close-btn" onclick="closeFarmerModal()">&times;</span>
+      </div>
+      <div id="recs-list-inject" style="display: flex; flex-direction: column; gap: 12px;">
+        <!-- Inject JS -->
+      </div>
+    </div>
+
+    <!-- 5. Fertilizer Calculator -->
+    <div class="bottom-sheet-modal" id="fertilizer-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>Fertilizer Calculator</span>
+        <span class="modal-close-btn" onclick="closeFarmerModal()">&times;</span>
+      </div>
+      <div class="input-group">
+        <label>Select Crop</label>
+        <select id="calc-crop" onchange="runCalc()">
+          <option value="Paddy">Paddy (Rice)</option>
+          <option value="Chilli">Chilli (Green)</option>
+          <option value="Onion">Onion</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Soil Type</label>
+        <select id="calc-soil" onchange="runCalc()">
+          <option value="Clay">Clay (Heavy)</option>
+          <option value="Sandy">Sandy (Leaching)</option>
+          <option value="Loam">Loam (Ideal)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Land Area (Acres)</label>
+        <input type="number" id="calc-acres" value="1.0" min="0.1" step="0.1" oninput="runCalc()">
+      </div>
+      
+      <div class="calc-results-box">
+        <div class="calc-title">Recommended NPK Compounds:</div>
+        <div class="calc-row"><span>Urea (Nitrogen)</span><strong id="res-urea">110.0 kg</strong></div>
+        <div class="calc-row"><span>TSP (Phosphorus)</span><strong id="res-tsp">55.0 kg</strong></div>
+        <div class="calc-row"><span>MOP (Potassium)</span><strong id="res-mop">60.0 kg</strong></div>
+      </div>
+    </div>
+
+    <!-- 6. Weather warnings modal -->
+    <div class="bottom-sheet-modal" id="weather-alerts-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>Weather Warnings</span>
+        <span class="modal-close-btn" onclick="closeFarmerModal()">&times;</span>
+      </div>
+      <div id="weather-alerts-inject" style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- Advisories -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Officer Modal backdrop -->
+  <div class="modal-backdrop" id="officer-modal-backdrop" onclick="closeOfficerModal()">
+    <!-- 1. Manage Farmers -->
+    <div class="bottom-sheet-modal" id="manage-farmers-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>Manage Regional Farmers</span>
+        <span class="modal-close-btn" onclick="closeOfficerModal()">&times;</span>
+      </div>
+      <div id="o-farmers-list-inject" style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- Inject JS -->
+      </div>
+    </div>
+
+    <!-- 2. Approve Farmer Registrations -->
+    <div class="bottom-sheet-modal" id="approve-farmers-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>Approve Registrations</span>
+        <span class="modal-close-btn" onclick="closeOfficerModal()">&times;</span>
+      </div>
+      <div id="o-pending-list-inject" style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- Inject JS -->
+      </div>
+    </div>
+
+    <!-- 3. Crop Yield Stats -->
+    <div class="bottom-sheet-modal" id="crop-stats-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>District Crop Distribution</span>
+        <span class="modal-close-btn" onclick="closeOfficerModal()">&times;</span>
+      </div>
+      <div class="metric-bar-group">
+        <div>
+          <div class="metric-row"><span>Paddy (Rice)</span><strong>65%</strong></div>
+          <div class="metric-progress-bg"><div class="metric-progress-fill" style="width: 65%; background-color: #22c55e;"></div></div>
+        </div>
+        <div>
+          <div class="metric-row"><span>Chilli</span><strong>20%</strong></div>
+          <div class="metric-progress-bg"><div class="metric-progress-fill" style="width: 20%; background-color: #f97316;"></div></div>
+        </div>
+        <div>
+          <div class="metric-row"><span>Onions</span><strong>15%</strong></div>
+          <div class="metric-progress-bg"><div class="metric-progress-fill" style="width: 15%; background-color: #eab308;"></div></div>
+        </div>
+      </div>
+      <div style="font-size: 0.8rem; color: var(--text-grey); margin-top: 10px;">Total Cultivation: 14,352 Hectares</div>
+    </div>
+
+    <!-- 4. Review Disease Reports -->
+    <div class="bottom-sheet-modal" id="review-reports-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>Review Disease Reports</span>
+        <span class="modal-close-btn" onclick="closeOfficerModal()">&times;</span>
+      </div>
+      <div id="o-reports-list-inject" style="display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto;">
+        <!-- Inject JS -->
+      </div>
+      <div id="o-recs-form-block" style="display: none; border-top: 1px solid var(--border-color); padding-top: 16px;">
+        <div class="input-group">
+          <label>Write Advice for <span id="target-rep-crop" style="color: var(--accent-green)">Crop</span></label>
+          <textarea id="o-advice-txt" placeholder="Apply neem oil extract and reduce watering compound..."></textarea>
+        </div>
+        <button class="primary-btn" onclick="submitOfficerAdvice()">Publish Recommendation</button>
+      </div>
+    </div>
+
+    <!-- 5. Publish Advisory Form -->
+    <div class="bottom-sheet-modal" id="publish-advisory-modal" onclick="event.stopPropagation()" style="display: none;">
+      <div class="modal-title">
+        <span>Publish Advisory</span>
+        <span class="modal-close-btn" onclick="closeOfficerModal()">&times;</span>
+      </div>
+      <div class="input-group">
+        <label>Warning Title</label>
+        <input type="text" id="adv-title" placeholder="Heavy rains advisory, insect alert...">
+      </div>
+      <div class="input-group">
+        <label>Details</label>
+        <textarea id="adv-content" placeholder="Heavy precipitation expected over Colombo next 48 hours. Clear paddy channels."></textarea>
+      </div>
+      <button class="primary-btn" onclick="submitAdvisory()">Broadcast to Farmers</button>
+    </div>
+  </div>
+
+  <!-- --- JAVASCRIPT STATE ENGINE --- -->
+  <script>
+    // State databases
+    const state = {
+      lang: 'si',
+      currentUser: null,
+      selectedRole: 'farmer',
+      isSignUp: false,
+      loginRole: 'farmer',
+      
+      users: [
+        { uid: 'farmer_test', name: 'Gunapala Perera', email: 'farmer@agri.lk', phone: '0712345678', role: 'farmer', district: 'Colombo', approved: true },
+        { uid: 'farmer_pending', name: 'Nimal Silva', email: 'nimal@agri.lk', phone: '0778765432', role: 'farmer', district: 'Colombo', approved: false },
+        { uid: 'officer_test', name: 'Dr. Lalith Kumara', email: 'officer@agri.lk', phone: '0721234567', role: 'officer', district: 'Colombo', approved: true }
+      ],
+      crops: [
+        { id: 'c1', farmerId: 'farmer_test', cropName: 'Paddy (Red Rice)', variety: 'Bg 352', areaSize: '2.5 Acres', datePlanted: '2026-04-10' },
+        { id: 'c2', farmerId: 'farmer_test', cropName: 'Chilli', variety: 'MICH 3', areaSize: '0.5 Acres', datePlanted: '2026-05-02' }
+      ],
+      reports: [
+        { id: 'r1', farmerId: 'farmer_test', farmerName: 'Gunapala Perera', district: 'Colombo', cropName: 'Paddy (Red Rice)', description: 'Yellowing leaf tips appearing like leaf blast.', status: 'Pending', recommendation: '', dateSubmitted: '2026-05-28' },
+        { id: 'r2', farmerId: 'farmer_test', farmerName: 'Gunapala Perera', district: 'Colombo', cropName: 'Chilli', description: 'Leaf curling on newer foliage.', status: 'Resolved', recommendation: 'Apply Neem oil extractWeekly. Keep moist.', dateSubmitted: '2026-05-15' }
+      ],
+      advisories: [
+        { id: 'a1', officerName: 'Dr. Lalith Kumara', title: 'Heavy rains expected in Colombo', content: 'Ensure proper drainage fields are cleared to avoid root rot.', district: 'Colombo' }
+      ],
+      inquiries: [
+        { senderRole: 'farmer', message: 'Hello Officer, how can I cure chilli curling?', farmerId: 'farmer_test' },
+        { senderRole: 'officer', message: 'Hi Gunapala, reduce nitrogen application and spray neem extract.', farmerId: 'farmer_test' }
+      ]
+    };
+
+    // Dictionary mappings
+    const translations = {
+      'en': {
+        'welcome_subtitle': 'Smart Farming for Better Tomorrow',
+        'splash_btn': 'Get Started',
+        'lang_heading': 'Select Language',
+        'lang_sub': 'Choose your preferred language to continue',
+        'lang_btn': 'Continue',
+        'nav_title': 'AgriCare Hub',
+        'home_btn': 'Login',
+        'home_greet': 'Good Day! 🖐️',
+        'home_greet_sub': 'Smart farming for a better tomorrow',
+        'weather_status': 'Partly Cloudy',
+        'w_humidity': 'Humidity: 74%',
+        'w_rain': 'Rain: 12%',
+        'w_wind': 'Wind: 14 km/h',
+        'search': 'Search crops, diseases, guides...',
+        'quick_title': 'Quick Services',
+        'qa_diagnose': 'Disease Scan',
+        'qa_weather': 'Weather',
+        'qa_market': 'Market',
+        'qa_community': 'Community Chat',
+        'main_title': 'Main Services',
+        'ms_ai_title': 'AI Disease Diagnosis',
+        'ms_ai_desc': 'Detect leaf spots or pest attacks instantly.',
+        'ms_we_title': 'Weather Forecast',
+        'ms_we_desc': 'Get weekly district crop-specific guidelines.',
+        'ms_ma_title': 'Marketplace',
+        'ms_ma_desc': 'Check current wholesale crop produce prices.',
+        'tb_home': 'Home',
+        'tb_crops': 'Crops',
+        'tb_market': 'Market',
+        'tb_community': 'Community',
+        'tb_profile': 'Profile',
+        'role_tagline': 'Smart Farming, Better Future',
+        'role_w_back': 'Welcome Back!',
+        'role_select': 'Please Select Your Role to continue',
+        'rl_farmer': 'Farmer',
+        'rl_farmer_sub': 'I am a Farmer',
+        'rl_officer': 'Officer',
+        'rl_officer_sub': 'I am an Officer',
+        'role_btn': 'Continue',
+        'log_heading': 'Welcome Back!',
+        'log_sub': 'Login to your account',
+        'log_remember': 'Remember Me',
+        'log_forgot': 'Forgot Password?',
+        'log_google': 'Continue with Google',
+        'log_switch': "Don't have an account?",
+        'log_switch_btn': 'Sign Up'
+      },
+      'si': {
+        'welcome_subtitle': 'ස්මාර්ට් ගොවිතැනින් යහපත් අනාගතයක්',
+        'splash_btn': 'ආරම්භ කරන්න',
+        'lang_heading': 'භාෂාව තෝරන්න',
+        'lang_sub': 'ඉදිරියට යාමට ඔබ කැමති භාෂාව තෝරන්න',
+        'lang_btn': 'ඉදිරියට යන්න',
+        'nav_title': 'AgriCare Hub',
+        'home_btn': 'ඇතුල් වන්න',
+        'home_greet': 'සුභ දවසක්! 🖐️',
+        'home_greet_sub': 'ස්මාර්ට් ගොවිතැනින් යහපත් අනාගතයක්',
+        'weather_status': 'අර්ධ වශයෙන් වලාකුළු සහිතයි',
+        'w_humidity': 'ආර්ද්‍රතාවය: 74%',
+        'w_rain': 'වර්ෂාව: 12%',
+        'w_wind': 'සුළඟ: 14 km/h',
+        'search': 'බෝග, රෝග, මාර්ගෝපදේශ සොයන්න...',
+        'quick_title': 'ඉක්මන් සේවා',
+        'qa_diagnose': 'රෝග හඳුනාගැනීම',
+        'qa_weather': 'කාලගුණය',
+        'qa_market': 'වෙළඳපොළ',
+        'qa_community': 'ප්‍රජා කතාබහ',
+        'main_title': 'ප්‍රධාන සේවා',
+        'ms_ai_title': 'AI රෝග හඳුනාගැනීම',
+        'ms_ai_desc': 'රෝග සහ පළිබෝධකයන් ක්ෂණිකව හඳුනාගන්න.',
+        'ms_we_title': 'කාලගුණ අනාවැකිය',
+        'ms_we_desc': 'වගාවන්ට ගැලපෙන සතිපතා කාලගුණ උපදෙස් ලබාගන්න.',
+        'ms_ma_title': 'වෙළඳපොළ',
+        'ms_ma_desc': 'බෝග අස්වැන්න සහ පොහොර මිල ගණන් පරීක්ෂා කරන්න.',
+        'tb_home': 'මුල් පිටුව',
+        'tb_crops': 'බෝග',
+        'tb_market': 'වෙළඳපොළ',
+        'tb_community': 'ප්‍රජාව',
+        'tb_profile': 'පැතිකඩ',
+        'role_tagline': 'ස්මාර්ට් ගොවිතැනින් යහපත් අනාගතයක්',
+        'role_w_back': 'සාදරයෙන් පිළිගනිමු!',
+        'role_select': 'ඉදිරියට යාමට කරුණාකර ඔබගේ භූමිකාව තෝරන්න',
+        'rl_farmer': 'ගොවි මහතා',
+        'rl_farmer_sub': 'මම ගොවියෙක්',
+        'rl_officer': 'නිලධාරී මහතා',
+        'rl_officer_sub': 'මම කෘෂි නිලධාරියෙක්',
+        'role_btn': 'ඉදිරියට යන්න',
+        'log_heading': 'සාදරයෙන් පිළිගනිමු!',
+        'log_sub': 'ගිණුමට ඇතුල් වන්න',
+        'log_remember': 'මතක තබා ගන්න',
+        'log_forgot': 'මුරපදය අමතකද?',
+        'log_google': 'Google සමඟ සම්බන්ධ වන්න',
+        'log_switch': 'ගිණුමක් නොමැතිද?',
+        'log_switch_btn': 'ලියාපදිංචි වන්න'
+      },
+      'ta': {
+        'welcome_subtitle': 'சிறந்த நாளைக்கான ஸ்மார்ட் விவசாயம்',
+        'splash_btn': 'தொடங்குங்கள்',
+        'lang_heading': 'மொழியைத் தேர்ந்தெடுக்கவும்',
+        'lang_sub': 'தொடர உங்கள் விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும்',
+        'lang_btn': 'தொடரவும்',
+        'nav_title': 'AgriCare Hub',
+        'home_btn': 'உள்நுழைக',
+        'home_greet': 'இனிய நாள்! 🖐️',
+        'home_greet_sub': 'சிறந்த நாளைக்கான ஸ்மார்ட் விவசாயம்',
+        'weather_status': 'பகுதி மேகமூட்டம்',
+        'w_humidity': 'ஈரப்பதம்: 74%',
+        'w_rain': 'மழை: 12%',
+        'w_wind': 'காற்று: 14 கிமீ/ம',
+        'search': 'பயிர்கள், நோய்கள், வழிகாட்டிகளைத் தேடுங்கள்...',
+        'quick_title': 'விரைவான சேவைகள்',
+        'qa_diagnose': 'நோய் கண்டறிதல்',
+        'qa_weather': 'வானிலை',
+        'qa_market': 'சந்தை',
+        'qa_community': 'சமூக அரட்டை',
+        'main_title': 'முக்கிய சேவைகள்',
+        'ms_ai_title': 'AI நோய் கண்டறிதல்',
+        'ms_ai_desc': 'இலை புள்ளிகள் அல்லது பூச்சி தாக்குதல்களை உடனடியாக கண்டறியவும்.',
+        'ms_we_title': 'வானிலை முன்னறிவிப்பு',
+        'ms_we_desc': 'மாவட்ட பயிர்களுக்கான வானிலை வழிகாட்டுதல்களைப் பெறுங்கள்.',
+        'ms_ma_title': 'சந்தை',
+        'ms_ma_desc': 'தற்போதைய பயிர் அස්වැන්න மற்றும் உர விலைகளை சரிபார்க்கவும்.',
+        'tb_home': 'முகப்பு',
+        'tb_crops': 'பயிர்கள்',
+        'tb_market': 'சந்தை',
+        'tb_community': 'சமூகம்',
+        'tb_profile': 'சுயவிவரம்',
+        'role_tagline': 'ஸ்மார்ட் விவசாயம், சிறந்த எதிர்காலம்',
+        'role_w_back': 'மீண்டும் வருக!',
+        'role_select': 'தொடர உங்கள் பாத்திரத்தைத் தேர்ந்தெடுக்கவும்',
+        'rl_farmer': 'விவசாயி',
+        'rl_farmer_sub': 'நான் ஒரு விவசாயி',
+        'rl_officer': 'அதிகாரி',
+        'rl_officer_sub': 'நான் ஒரு விவசாய அதிகாரி',
+        'role_btn': 'தொடரவும்',
+        'log_heading': 'மீண்டும் வருக!',
+        'log_sub': 'உங்கள் கணக்கில் உள்நுழையவும்',
+        'log_remember': 'என்னை நினைவில் கொள்',
+        'log_forgot': 'கடவுச்சொல்லை மறந்துவிட்டீர்களா?',
+        'log_google': 'Google மூலம் தொடரவும்',
+        'log_switch': 'கணக்கு இல்லையா?',
+        'log_switch_btn': 'பதிவு செய்க'
+      }
+    };
+
+    // Navigation helper
+    function navigateTo(screenId) {
+      document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active-screen'));
+      document.getElementById(screenId).classList.add('active-screen');
+    }
+
+    // Language Selector
+    function selectLang(langCode) {
+      state.lang = langCode;
+      document.querySelectorAll('.lang-option').forEach(opt => opt.classList.remove('selected'));
+      document.getElementById('opt-' + langCode).classList.add('selected');
+      
+      // Update language screen labels immediately for testing
+      translateUI(langCode, 'lang_heading', 'lang_heading');
+      translateUI(langCode, 'lang_sub', 'lang_subheading');
+      translateUI(langCode, 'lang_btn', 'lang-btn-text');
+    }
+
+    function confirmLanguage() {
+      // Run full UI translations maps
+      applyAllTranslations(state.lang);
+      navigateTo('screen-home');
+    }
+
+    function translateUI(lang, key, elementId) {
+      const el = document.getElementById(elementId);
+      if (el) {
+        el.innerText = translations[lang][key] || translations['en'][key];
+      }
+    }
+
+    function applyAllTranslations(lang) {
+      translateUI(lang, 'welcome_subtitle', 'splash-sub');
+      translateUI(lang, 'splash_btn', 'splash-btn-text');
+      translateUI(lang, 'nav_title', 'home-nav-title');
+      translateUI(lang, 'home_btn', 'home-btn-label');
+      translateUI(lang, 'home_greet', 'home-greet');
+      translateUI(lang, 'home_greet_sub', 'home-greet-sub');
+      translateUI(lang, 'weather_status', 'weather-status');
+      translateUI(lang, 'w_humidity', 'w-humidity');
+      translateUI(lang, 'w_rain', 'w-rain');
+      translateUI(lang, 'w_wind', 'w-wind');
+      
+      const searchInput = document.getElementById('search-bar');
+      if (searchInput) {
+        searchInput.placeholder = translations[lang]['search'] || translations['en']['search'];
+      }
+
+      translateUI(lang, 'quick_title', 'quick-actions-title');
+      translateUI(lang, 'qa_diagnose', 'qa-diagnose');
+      translateUI(lang, 'qa_weather', 'qa-weather');
+      translateUI(lang, 'qa_market', 'qa-market');
+      translateUI(lang, 'qa_community', 'qa-community');
+      
+      translateUI(lang, 'main_title', 'main-services-title');
+      translateUI(lang, 'ms_ai_title', 'ms-ai-title');
+      translateUI(lang, 'ms_ai_desc', 'ms-ai-desc');
+      translateUI(lang, 'ms_we_title', 'ms-we-title');
+      translateUI(lang, 'ms_we_desc', 'ms-we-desc');
+      translateUI(lang, 'ms_ma_title', 'ms-ma-title');
+      translateUI(lang, 'ms_ma_desc', 'ms-ma-desc');
+
+      translateUI(lang, 'tb_home', 'tb-home');
+      translateUI(lang, 'tb_crops', 'tb-crops');
+      translateUI(lang, 'tb_market', 'tb-market');
+      translateUI(lang, 'tb_community', 'tb-community');
+      translateUI(lang, 'tb_profile', 'tb-profile');
+
+      translateUI(lang, 'role_tagline', 'role-tagline');
+      translateUI(lang, 'role_w_back', 'role-w-back');
+      translateUI(lang, 'role_select', 'role-select');
+      translateUI(lang, 'rl_farmer', 'rl-farmer');
+      translateUI(lang, 'rl_farmer_sub', 'rl-farmer-sub');
+      translateUI(lang, 'rl_officer', 'rl-officer');
+      translateUI(lang, 'rl_officer_sub', 'rl-officer-sub');
+      translateUI(lang, 'role_btn', 'role-btn-txt');
+    }
+
+    // Home services action modal
+    function openHomeActionModal(title, desc) {
+      document.getElementById('h-modal-title').innerText = title;
+      document.getElementById('h-modal-desc').innerText = desc;
+      document.getElementById('home-action-backdrop').classList.add('show');
+    }
+
+    function closeHomeActionModal() {
+      document.getElementById('home-action-backdrop').classList.remove('show');
+    }
+
+    // Bottom navigation tabs selector routing
+    function switchHomeTab(idx) {
+      document.querySelectorAll('.bottom-tab-bar .tab-item').forEach((item, index) => {
+        if (index === idx) item.classList.add('active');
+        else item.classList.remove('active');
+      });
+
+      // Special Tab-Switching Logic
+      if (idx === 1) {
+        // Crops tab
+        if (!state.currentUser) {
+          alert("Access Denied. Please login as a Farmer first.");
+          switchHomeTab(0);
+          navigateTo('screen-role');
+        } else if (state.currentUser.role !== 'farmer') {
+          alert("Only farmers can access active crop listings.");
+          switchHomeTab(0);
+        } else {
+          navigateTo('screen-farmer');
+        }
+      } else if (idx === 3) {
+        // Chat tab
+        if (!state.currentUser) {
+          alert("Access Denied. Please login to enter community chat.");
+          switchHomeTab(0);
+          navigateTo('screen-role');
+        } else {
+          openCommunityChat();
+        }
+      } else if (idx === 4) {
+        // Profile tab
+        if (state.currentUser) {
+          if (state.currentUser.role === 'farmer') navigateTo('screen-farmer');
+          else navigateTo('screen-officer');
+        } else {
+          navigateTo('screen-role');
+        }
+      } else {
+        navigateTo('screen-home');
+      }
+    }
+
+    // Role Selection
+    function selectRole(role) {
+      state.selectedRole = role;
+      document.querySelectorAll('.role-select-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById('rc-' + role).classList.add('selected');
+    }
+
+    function confirmRole() {
+      state.loginRole = state.selectedRole;
+      setLoginTab(state.loginRole);
+      navigateTo('screen-login');
+    }
+
+    // Login screen tabs & forms switcher
+    function setLoginTab(role) {
+      state.loginRole = role;
+      document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + role).classList.add('active');
+      
+      // Update form layouts (e.g., show Agri ID if officer + signup)
+      if (state.isSignUp) {
+        document.getElementById('su-agriid-field').style.display = (role === 'officer') ? 'block' : 'none';
+      }
+    }
+
+    function toggleAuthMode() {
+      state.isSignUp = !state.isSignUp;
+      const h2 = document.getElementById('log-heading');
+      const sub = document.getElementById('log-subheading');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const togglePrompt = document.getElementById('auth-toggle-prompt');
+      const toggleLink = document.getElementById('auth-toggle-link');
+      
+      const suName = document.getElementById('su-name-field');
+      const suPhone = document.getElementById('su-phone-field');
+      const suDistrict = document.getElementById('su-district-field');
+      const suAgri = document.getElementById('su-agriid-field');
+      const rememberRow = document.getElementById('remember-row');
+
+      if (state.isSignUp) {
+        h2.innerText = "Create Account";
+        sub.innerText = "Register your profile to begin";
+        submitBtn.innerText = "Register";
+        togglePrompt.innerText = "Already have an account? ";
+        toggleLink.innerText = "Login";
+        
+        suName.style.display = "block";
+        suPhone.style.display = "block";
+        suDistrict.style.display = "block";
+        suAgri.style.display = (state.loginRole === 'officer') ? "block" : "none";
+        rememberRow.style.display = "none";
+      } else {
+        h2.innerText = "Welcome Back!";
+        sub.innerText = "Login to your account";
+        submitBtn.innerText = "Login";
+        togglePrompt.innerText = "Don't have an account? ";
+        toggleLink.innerText = "Sign Up";
+        
+        suName.style.display = "none";
+        suPhone.style.display = "none";
+        suDistrict.style.display = "none";
+        suAgri.style.display = "none";
+        rememberRow.style.display = "flex";
+      }
+    }
+
+    function togglePassVisibility() {
+      const pass = document.getElementById('inp-pass');
+      if (pass.type === "password") pass.type = "text";
+      else pass.type = "password";
+    }
+
+    // Submit log authentication
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('inp-email').value.trim();
+      const pass = document.getElementById('inp-pass').value.trim();
+      
+      if (state.isSignUp) {
+        const name = document.getElementById('inp-name').value.trim();
+        const phone = document.getElementById('inp-phone').value.trim();
+        const dist = document.getElementById('inp-district').value;
+        const agriId = document.getElementById('inp-agriid') ? document.getElementById('inp-agriid').value.trim() : '';
+
+        const newUser = {
+          uid: 'u_' + Date.now(),
+          name: name,
+          email: email,
+          phone: phone,
+          role: state.loginRole,
+          district: dist,
+          agriId: agriId,
+          approved: state.loginRole === 'officer' ? true : false // farmers need approval
+        };
+
+        state.users.push(newUser);
+        state.currentUser = newUser;
+        alert("Registration Successful! Welcome to AgriCare.");
+      } else {
+        // Login find matching user
+        const matched = state.users.find(u => (u.email === email || u.phone === email || u.agriId === email) && u.role === state.loginRole);
+        if (!matched) {
+          alert("Account not found. Select matching tab or sign up.");
+          return;
+        }
+        state.currentUser = matched;
+        alert("Welcome back, " + matched.name + "!");
+      }
+
+      // Update home state login buttons
+      document.getElementById('home-login-btn').style.backgroundColor = "#e1f5fe";
+      document.getElementById('home-login-btn').style.color = "#0288d1";
+      document.getElementById('home-btn-label').innerText = "Dashboard";
+      
+      // Update welcomes
+      document.getElementById('f-welcome-name').innerText = "Hello, " + state.currentUser.name;
+      document.getElementById('f-welcome-region').innerText = "Region: " + state.currentUser.district + " District | " + (state.currentUser.approved ? "Active Status" : "Pending Registration");
+      
+      document.getElementById('o-welcome-name').innerText = "Hello, " + state.currentUser.name;
+      document.getElementById('o-welcome-region').innerText = "Region: " + state.currentUser.district + " District | Agricultural Officer";
+
+      // Redirect to dashboards
+      if (state.currentUser.role === 'farmer') {
+        navigateTo('screen-farmer');
+      } else {
+        navigateTo('screen-officer');
+      }
+    }
+
+    function handleLogout() {
+      state.currentUser = null;
+      document.getElementById('home-login-btn').style.backgroundColor = "var(--accent-lime)";
+      document.getElementById('home-login-btn').style.color = "var(--primary-dark)";
+      document.getElementById('home-btn-label').innerText = "Login";
+      navigateTo('screen-home');
+      switchHomeTab(0);
+    }
+
+    // --- FARMER MODAL WORKFLOWS ---
+    function openFarmerModal(modalId) {
+      document.getElementById('farmer-modal-backdrop').classList.add('show');
+      document.querySelectorAll('#farmer-modal-backdrop .bottom-sheet-modal').forEach(m => m.style.display = 'none');
+      document.getElementById(modalId).style.display = 'flex';
+
+      // Load modal contexts
+      if (modalId === 'view-crops-modal') {
+        renderFarmerCrops();
+      } else if (modalId === 'report-disease-modal') {
+        renderCropsDropdown();
+      } else if (modalId === 'recs-modal') {
+        renderRecommendations();
+      } else if (modalId === 'weather-alerts-modal') {
+        renderWeatherAdvisories();
+      }
+    }
+
+    function closeFarmerModal() {
+      document.getElementById('farmer-modal-backdrop').classList.remove('show');
+    }
+
+    function renderFarmerCrops() {
+      const inject = document.getElementById('crops-list-inject');
+      inject.innerHTML = '';
+      const list = state.crops.filter(c => c.farmerId === state.currentUser.uid);
+      if (list.length === 0) {
+        inject.innerHTML = '<div style="text-align: center; color: grey;">No crops registered. Click add.</div>';
+        return;
+      }
+      list.forEach(c => {
+        inject.innerHTML += `
+          <div style="background-color: #f8fafc; padding: 12px 16px; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <strong style="color: var(--primary-dark); font-size: 0.95rem;">${c.cropName}</strong>
+              <div style="font-size: 0.75rem; color: grey;">Variety: ${c.variety} | Area: ${c.areaSize}</div>
+            </div>
+            <span style="font-size: 0.75rem; color: grey;">Planted:<br>${c.datePlanted}</span>
+          </div>
+        `;
+      });
+    }
+
+    function submitNewCrop() {
+      const name = document.getElementById('fc-cropname').value.trim();
+      const variety = document.getElementById('fc-variety').value.trim();
+      const area = document.getElementById('fc-area').value.trim();
+
+      if (!name || !variety || !area) {
+        alert("Please complete all inputs.");
+        return;
+      }
+
+      state.crops.push({
+        id: 'c_' + Date.now(),
+        farmerId: state.currentUser.uid,
+        cropName: name,
+        variety: variety,
+        areaSize: area,
+        datePlanted: new Date().toISOString().split('T')[0]
+      });
+
+      document.getElementById('fc-cropname').value = '';
+      document.getElementById('fc-variety').value = '';
+      document.getElementById('fc-area').value = '';
+
+      document.getElementById('count-crops').innerText = state.crops.filter(c => c.farmerId === state.currentUser.uid).length;
+      document.getElementById('count-cult').innerText = state.crops.filter(c => c.farmerId === state.currentUser.uid).length;
+
+      alert("New Crop Registered successfully!");
+      closeFarmerModal();
+    }
+
+    function renderCropsDropdown() {
+      const select = document.getElementById('rd-crop-select');
+      select.innerHTML = '';
+      const list = state.crops.filter(c => c.farmerId === state.currentUser.uid);
+      list.forEach(c => {
+        select.innerHTML += `<option value="${c.cropName}">${c.cropName}</option>`;
+      });
+    }
+
+    function submitDiseaseReport() {
+      const crop = document.getElementById('rd-crop-select').value;
+      const symptoms = document.getElementById('rd-symptoms').value.trim();
+      if (!symptoms) {
+        alert("Describe plant symptoms.");
+        return;
+      }
+      state.reports.push({
+        id: 'r_' + Date.now(),
+        farmerId: state.currentUser.uid,
+        farmerName: state.currentUser.name,
+        district: state.currentUser.district,
+        cropName: crop,
+        description: symptoms,
+        status: 'Pending',
+        recommendation: '',
+        dateSubmitted: new Date().toISOString().split('T')[0]
+      });
+      document.getElementById('rd-symptoms').value = '';
+      document.getElementById('count-reports').innerText = state.reports.filter(r => r.farmerId === state.currentUser.uid).length;
+      alert("Disease report submitted. Agricultural Officers will review shortly.");
+      closeFarmerModal();
+    }
+
+    function renderRecommendations() {
+      const inject = document.getElementById('recs-list-inject');
+      inject.innerHTML = '';
+      const list = state.reports.filter(r => r.farmerId === state.currentUser.uid);
+      if (list.length === 0) {
+        inject.innerHTML = '<div style="text-align: center; color: grey;">No submissions found.</div>';
+        return;
+      }
+      list.forEach(r => {
+        const isRes = r.status === 'Resolved';
+        inject.innerHTML += `
+          <div style="background-color: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+              <strong>${r.cropName}</strong>
+              <span style="font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; background-color: ${isRes ? '#dcfce7':'#ffedd5'}; color: ${isRes ? '#166534':'#9a3412'}; font-weight:700;">${r.status}</span>
+            </div>
+            <div style="font-size: 0.8rem; color: #475569; margin-bottom: 6px;">Symptom: ${r.description}</div>
+            <div style="font-size: 0.8rem; border-top: 1px dashed #cbd5e1; padding-top: 6px; color: ${isRes ? '#15803d':'#9a3412'}; font-weight: 500;">
+              Advice: ${isRes ? r.recommendation : 'Officer review pending.'}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function runCalc() {
+      const crop = document.getElementById('calc-crop').value;
+      const soil = document.getElementById('calc-soil').value;
+      let acres = parseFloat(document.getElementById('calc-acres').value);
+      if (isNaN(acres) || acres <= 0) acres = 1.0;
+
+      let urea = 0, tsp = 0, mop = 0;
+      if (crop === 'Paddy') {
+        urea = 110 * acres;
+        tsp = 55 * acres;
+        mop = 60 * acres;
+      } else if (crop === 'Chilli') {
+        urea = 80 * acres;
+        tsp = 40 * acres;
+        mop = 50 * acres;
+      } else {
+        urea = 70 * acres;
+        tsp = 30 * acres;
+        mop = 40 * acres;
+      }
+
+      if (soil === 'Sandy') urea += 15 * acres;
+
+      document.getElementById('res-urea').innerText = urea.toFixed(1) + ' kg';
+      document.getElementById('res-tsp').innerText = tsp.toFixed(1) + ' kg';
+      document.getElementById('res-mop').innerText = mop.toFixed(1) + ' kg';
+    }
+
+    function renderWeatherAdvisories() {
+      const inject = document.getElementById('weather-alerts-inject');
+      inject.innerHTML = '';
+      const list = state.advisories.filter(a => a.district === state.currentUser.district);
+      if (list.length === 0) {
+        inject.innerHTML = '<div style="text-align: center; color: grey;">No active warnings for this district.</div>';
+        return;
+      }
+      list.forEach(a => {
+        inject.innerHTML += `
+          <div style="background-color: #eff6ff; padding: 12px; border-radius: 10px; border: 1px solid #bfdbfe; color: #1e3a8a;">
+            <strong style="font-size: 0.85rem;"><i class="fa-solid fa-triangle-exclamation"></i> ${a.title}</strong>
+            <p style="font-size: 0.75rem; margin-top: 4px;">${a.content}</p>
+          </div>
+        `;
+      });
+    }
+
+    // --- OFFICER MODAL ACTIONS ---
+    function openOfficerModal(modalId) {
+      document.getElementById('officer-modal-backdrop').classList.add('show');
+      document.querySelectorAll('#officer-modal-backdrop .bottom-sheet-modal').forEach(m => m.style.display = 'none');
+      document.getElementById(modalId).style.display = 'flex';
+
+      if (modalId === 'manage-farmers-modal') renderDistrictFarmers();
+      if (modalId === 'approve-farmers-modal') renderPendingApprovals();
+      if (modalId === 'review-reports-modal') renderDiseaseReviews();
+    }
+
+    function closeOfficerModal() {
+      document.getElementById('officer-modal-backdrop').classList.remove('remove');
+      document.getElementById('officer-modal-backdrop').classList.remove('show');
+    }
+
+    function renderDistrictFarmers() {
+      const inject = document.getElementById('o-farmers-list-inject');
+      inject.innerHTML = '';
+      const list = state.users.filter(u => u.role === 'farmer' && u.district === state.currentUser.district);
+      list.forEach(f => {
+        inject.innerHTML += `
+          <div style="background-color: #f8fafc; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <strong style="font-size: 0.9rem;">${f.name}</strong>
+              <div style="font-size: 0.7rem; color: grey;">Ph: ${f.phone} | Status: ${f.approved ? 'Active':'Pending'}</div>
+            </div>
+            <i class="fa-solid fa-circle-check" style="color: ${f.approved ? '#22c55e':'#cbd5e1'}; font-size: 1.1rem;"></i>
+          </div>
+        `;
+      });
+    }
+
+    function renderPendingApprovals() {
+      const inject = document.getElementById('o-pending-list-inject');
+      inject.innerHTML = '';
+      const list = state.users.filter(u => u.role === 'farmer' && u.district === state.currentUser.district && !u.approved);
+      if (list.length === 0) {
+        inject.innerHTML = '<div style="text-align: center; color: grey;">No pending registrations found.</div>';
+        return;
+      }
+      list.forEach(f => {
+        inject.innerHTML += `
+          <div style="background-color: #fef2f2; padding: 10px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+              <strong style="font-size: 0.9rem;">${f.name}</strong>
+              <div style="font-size: 0.7rem; color: grey;">Phone: ${f.phone}</div>
+            </div>
+            <button class="login-badge-btn" onclick="approveFarmer('${f.uid}')">Approve</button>
+          </div>
+        `;
+      });
+    }
+
+    function approveFarmer(uid) {
+      const user = state.users.find(u => u.uid === uid);
+      if (user) {
+        user.approved = true;
+        alert("Farmer registration approved successfully!");
+        
+        // update stats counts
+        const pending = state.users.filter(u => u.role === 'farmer' && u.district === state.currentUser.district && !u.approved).length;
+        document.getElementById('o-count-pending').innerText = pending;
+        closeOfficerModal();
+      }
+    }
+
+    let activeReportTarget = null;
+    function renderDiseaseReviews() {
+      const inject = document.getElementById('o-reports-list-inject');
+      inject.innerHTML = '';
+      const list = state.reports.filter(r => r.district === state.currentUser.district);
+      list.forEach(r => {
+        const isPend = r.status === 'Pending';
+        inject.innerHTML += `
+          <div style="background-color: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 8px;">
+            <div style="display:flex; justify-content:space-between; font-size: 0.85rem;">
+              <strong>${r.cropName} (${r.farmerName})</strong>
+              <span style="font-weight: 700; color: ${isPend ? 'orange' : 'green'};">${r.status}</span>
+            </div>
+            <p style="font-size: 0.75rem; color: grey; margin: 4px 0;">Description: ${r.description}</p>
+            ${isPend ? `<button class="login-badge-btn" style="background-color:#1b633e; color:white; font-size:0.7rem; padding: 4px 10px;" onclick="selectReportForAdvice('${r.id}', '${r.cropName}')">Write Advice</button>` : `<div style="font-size: 0.75rem; color: green;">Published Advice: ${r.recommendation}</div>`}
+          </div>
+        `;
+      });
+    }
+
+    function selectReportForAdvice(reportId, cropName) {
+      activeReportTarget = reportId;
+      document.getElementById('target-rep-crop').innerText = cropName;
+      document.getElementById('o-recs-form-block').style.display = 'block';
+    }
+
+    function submitOfficerAdvice() {
+      const text = document.getElementById('o-advice-txt').value.trim();
+      if (!text) {
+        alert("Please input recommendation advice.");
+        return;
+      }
+      const report = state.reports.find(r => r.id === activeReportTarget);
+      if (report) {
+        report.recommendation = text;
+        report.status = 'Resolved';
+        document.getElementById('o-advice-txt').value = '';
+        document.getElementById('o-recs-form-block').style.display = 'none';
+        alert("Advice published to Farmer dashboard!");
+        closeOfficerModal();
+      }
+    }
+
+    function submitAdvisory() {
+      const title = document.getElementById('adv-title').value.trim();
+      const content = document.getElementById('adv-content').value.trim();
+
+      if (!title || !content) {
+        alert("Please complete title and content.");
+        return;
+      }
+
+      state.advisories.push({
+        id: 'a_' + Date.now(),
+        officerName: state.currentUser.name,
+        title: title,
+        content: content,
+        district: state.currentUser.district
+      });
+
+      document.getElementById('adv-title').value = '';
+      document.getElementById('adv-content').value = '';
+      alert("Broadcast advisory published successfully.");
+      closeOfficerModal();
+    }
+
+    // --- COMMUNITY CHAT LAYOUTS ---
+    function openCommunityChat() {
+      navigateTo('screen-home');
+      // Replace scroll feed with full chat frame
+      const feed = document.querySelector('.home-scrollable');
+      feed.innerHTML = `
+        <div style="background-color: #E8F5E9; padding: 10px 14px; border-radius: 8px; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.75rem; color: #1B5E20; font-weight: 700;">
+          <i class="fa-solid fa-circle" style="color: #22c55e; font-size: 0.5rem;"></i> Connected to Agricultural Service (${state.currentUser.district} District)
+        </div>
+        
+        <div id="chat-messages-container" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; max-height: 480px;">
+          <!-- Chat messages -->
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center; margin-top: auto; border-top: 1px solid #e2e8f0; padding-top: 10px;">
+          <input type="text" id="chat-input-field" placeholder="Type message details..." style="flex: 1; height: 44px; border-radius: 22px; border: 1px solid #cbd5e1; padding: 0 16px; font-size: 0.85rem; outline: none;">
+          <button onclick="sendChatMessage()" style="width: 44px; height: 44px; border-radius: 50%; border: none; background-color: var(--accent-green); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      `;
+
+      renderChatMessages();
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chat-messages-container');
+      if (!container) return;
+      container.innerHTML = '';
+      
+      const chatLogs = state.inquiries.filter(i => i.farmerId === (state.currentUser.role === 'farmer' ? state.currentUser.uid : 'farmer_test'));
+      chatLogs.forEach(c => {
+        const isMe = c.senderRole === state.currentUser.role;
+        container.innerHTML += `
+          <div style="align-self: ${isMe ? 'flex-end':'flex-start'}; background-color: ${isMe ? 'var(--accent-green)':'white'}; color: ${isMe ? 'white':'var(--text-dark)'}; padding: 12px; border-radius: 12px; max-width: 75%; border: ${isMe ? 'none':'1px solid #cbd5e1'}; font-size: 0.82rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+            ${!isMe ? `<span style="font-size: 0.65rem; color: grey; font-weight:700; display:block; margin-bottom:4px;">${c.senderRole === 'farmer' ? 'Farmer':'Officer'}</span>`:''}
+            ${c.message}
+          </div>
+        `;
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendChatMessage() {
+      const inp = document.getElementById('chat-input-field');
+      const val = inp.value.trim();
+      if (!val) return;
+      
+      state.inquiries.push({
+        senderRole: state.currentUser.role,
+        message: val,
+        farmerId: state.currentUser.role === 'farmer' ? state.currentUser.uid : 'farmer_test'
+      });
+      
+      inp.value = '';
+      renderChatMessages();
+    }
+  </script>
+</body>
+</html>
